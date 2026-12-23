@@ -1,0 +1,22 @@
+# .NET
+**/bin/
+**/obj/
+*.user
+*.suo
+**/.vs/
+
+# Next.js
+**/node_modules/
+**/.next/
+**/out/
+
+# Secrets / local config
+**/.env*.local
+**/appsettings.Development.json
+
+# Token diye test kora .http file jeno bhuleo commit na hoy
+*.http
+
+# OS / editor
+.DS_Store
+Thumbs.db

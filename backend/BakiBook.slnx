@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="BakiBook.Api/BakiBook.Api.csproj" />
+    <Project Path="BakiBook.Application/BakiBook.Application.csproj" />
+    <Project Path="BakiBook.Domain/BakiBook.Domain.csproj" />
+    <Project Path="BakiBook.Infrastructure/BakiBook.Infrastructure.csproj" />
+  </Folder>
+  <Project Path="BakiBook.Tests/BakiBook.Tests.csproj" Id="fe61da67-82f0-4160-9106-b4aa2df34b78" />
+</Solution>
