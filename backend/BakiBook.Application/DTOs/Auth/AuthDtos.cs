@@ -22,6 +22,20 @@ public class AuthResponse
     public string FullName { get; set; } = string.Empty;
     public string ShopName { get; set; } = string.Empty;
     public string Email { get; set; } = string.Empty;
+    public string Role { get; set; } = "Owner";
+    public string ShopOwnerId { get; set; } = string.Empty;
+}
+
+public class ForgotPasswordRequest
+{
+    public string Email { get; set; } = string.Empty;
+}
+
+public class ResetPasswordRequest
+{
+    public string Email { get; set; } = string.Empty;
+    public string Token { get; set; } = string.Empty;
+    public string NewPassword { get; set; } = string.Empty;
 }
 
 public class CurrentUserResponse
@@ -30,4 +44,6 @@ public class CurrentUserResponse
     public string FullName { get; set; } = string.Empty;
     public string ShopName { get; set; } = string.Empty;
     public string Email { get; set; } = string.Empty;
+    public string Role { get; set; } = "Owner";
+    public string ShopOwnerId { get; set; } = string.Empty;
 }

@@ -6,8 +6,7 @@ import type { AuthFormState } from "@/lib/validation/auth";
 
 const initialState: AuthFormState = {};
 
-const inputClass =
-  "w-full rounded-xl border border-gray-300 px-4 py-3 text-gray-900 outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100";
+const inputClass = "bb-input";
 
 export default function LoginForm() {
   const [state, formAction, isPending] = useActionState(
@@ -18,35 +17,35 @@ export default function LoginForm() {
   return (
     <form action={formAction} className="space-y-4">
       {state.error && (
-        <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
+        <p className="bb-alert-error">
           {state.error}
         </p>
       )}
 
       <div>
-        <label htmlFor="email" className="mb-1 block text-sm font-medium text-gray-700">
+        <label htmlFor="email" className="bb-label">
           Email
         </label>
-        <input id="email" name="email" type="email" required autoComplete="email" className={inputClass} />
+        <input id="email" name="email" type="email" required autoComplete="email" placeholder="apnar@email.com" className={inputClass} />
         {state.fieldErrors?.email?.map((message) => (
-          <p key={message} className="mt-1 text-sm text-red-600">{message}</p>
+          <p key={message} className="mt-1.5 text-sm font-medium text-red-600">{message}</p>
         ))}
       </div>
 
       <div>
-        <label htmlFor="password" className="mb-1 block text-sm font-medium text-gray-700">
+        <label htmlFor="password" className="bb-label">
           Password
         </label>
-        <input id="password" name="password" type="password" required autoComplete="current-password" className={inputClass} />
+        <input id="password" name="password" type="password" required autoComplete="current-password" placeholder="••••••••" className={inputClass} />
         {state.fieldErrors?.password?.map((message) => (
-          <p key={message} className="mt-1 text-sm text-red-600">{message}</p>
+          <p key={message} className="mt-1.5 text-sm font-medium text-red-600">{message}</p>
         ))}
       </div>
 
       <button
         type="submit"
         disabled={isPending}
-        className="w-full rounded-xl bg-green-700 px-4 py-3 font-semibold text-white transition hover:bg-green-800 disabled:opacity-60"
+        className="bb-btn-primary w-full py-3 text-base"
       >
         {isPending ? "Login hocche..." : "Login"}
       </button>

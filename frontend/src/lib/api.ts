@@ -1,4 +1,4 @@
-const API_URL =
+export const API_URL =
   process.env.API_URL ??
   process.env.NEXT_PUBLIC_API_URL ??
   "http://localhost:5000";
@@ -10,6 +10,8 @@ export type AuthResponse = {
   fullName: string;
   shopName: string;
   email: string;
+  role: "Owner" | "Staff";
+  shopOwnerId: string;
 };
 
 export type CurrentUser = {
@@ -17,6 +19,8 @@ export type CurrentUser = {
   fullName: string;
   shopName: string;
   email: string;
+  role: "Owner" | "Staff";
+  shopOwnerId: string;
 };
 
 export class ApiError extends Error {
@@ -241,4 +245,113 @@ export type DashboardSummary = {
 
 export function getDashboardRequest(token: string) {
   return authorizedRequest<DashboardSummary>(token, "/api/dashboard");
+}
+
+// ---- V2: monthly report ----
+
+export type MonthlyReportMonth = {
+  month: string;
+  monthLabel: string;
+  totalCredit: number;
+  totalPayment: number;
+};
+
+export type MonthlyReport = {
+  months: MonthlyReportMonth[];
+};
+
+export function getMonthlyReportRequest(token: string) {
+  return authorizedRequest<MonthlyReport>(token, "/api/reports/monthly");
+}
+
+// ---- V2: products ----
+
+export type Product = {
+  id: string;
+  name: string;
+  unit: string;
+  price: number;
+  createdAtUtc: string;
+  updatedAtUtc: string;
+};
+
+export type ProductInput = {
+  name: string;
+  unit: string;
+  price: number;
+};
+
+export function getProductsRequest(token: string, search?: string) {
+  const query = search ? `?search=${encodeURIComponent(search)}` : "";
+  return authorizedRequest<Product[]>(token, `/api/products${query}`);
+}
+
+export function getProductRequest(token: string, id: string) {
+  return authorizedRequest<Product>(token, `/api/products/${id}`);
+}
+
+export function createProductRequest(token: string, data: ProductInput) {
+  return authorizedRequest<Product>(token, "/api/products", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+
+export function updateProductRequest(token: string, id: string, data: ProductInput) {
+  return authorizedRequest<Product>(token, `/api/products/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(data),
+  });
+}
+
+export function deleteProductRequest(token: string, id: string) {
+  return authorizedRequest<void>(token, `/api/products/${id}`, {
+    method: "DELETE",
+  });
+}
+
+// ---- V2: staff (owner only) ----
+
+export type StaffMember = {
+  userId: string;
+  fullName: string;
+  email: string;
+  createdAtUtc: string;
+};
+
+export type StaffInput = {
+  fullName: string;
+  email: string;
+  password: string;
+};
+
+export function getStaffRequest(token: string) {
+  return authorizedRequest<StaffMember[]>(token, "/api/staff");
+}
+
+export function createStaffRequest(token: string, data: StaffInput) {
+  return authorizedRequest<StaffMember>(token, "/api/staff", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+
+export function deleteStaffRequest(token: string, userId: string) {
+  return authorizedRequest<void>(token, `/api/staff/${userId}`, {
+    method: "DELETE",
+  });
+}
+
+// ---- V2: password reset ----
+
+export function forgotPasswordRequest(data: { email: string }) {
+  return postJson<{ message: string }>("/api/auth/forgot-password", data);
+}
+
+export function resetPasswordRequest(data: {
+  email: string;
+  token: string;
+  newPassword: string;
+}) {
+  return postJson<{ message: string }>("/api/auth/reset-password", data);
 }

@@ -18,10 +18,8 @@ public class DashboardController : ControllerBase
         _dashboardService = dashboardService;
     }
 
-    private string OwnerId =>
-        User.FindFirstValue(ClaimTypes.NameIdentifier)
-        ?? User.FindFirstValue("sub")
-        ?? throw new UnauthorizedAccessException("Login kora nai.");
+    // Staff holeo dokan-er data-i dekhbe: shopOwnerId claim-e malik-er Id thake.
+    private string OwnerId => User.ShopOwnerId();
 
     [HttpGet]
     public async Task<ActionResult<DashboardDto>> GetDashboard()

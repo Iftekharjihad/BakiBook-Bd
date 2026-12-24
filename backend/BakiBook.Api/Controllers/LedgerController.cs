@@ -17,10 +17,8 @@ public class LedgerController : ControllerBase
         _ledgerService = ledgerService;
     }
 
-    private string OwnerId =>
-        User.FindFirstValue(ClaimTypes.NameIdentifier)
-        ?? User.FindFirstValue("sub")
-        ?? throw new UnauthorizedAccessException("Login kora nai.");
+    // Staff holeo dokan-er data-i dekhbe: shopOwnerId claim-e malik-er Id thake.
+    private string OwnerId => User.ShopOwnerId();
 
     [HttpGet("api/customers/{customerId:guid}/ledger")]
     public async Task<ActionResult<CustomerLedgerDto>> GetCustomerLedger(Guid customerId)
@@ -40,6 +38,8 @@ public class LedgerController : ControllerBase
     [HttpDelete("api/ledger/entries/{entryId:guid}")]
     public async Task<IActionResult> DeleteEntry(Guid entryId)
     {
+        // Staff entry delete korte parbe na, sudhu malik parbe.
+        if (User.IsStaff()) return Forbid();
         await _ledgerService.DeleteEntryAsync(OwnerId, entryId);
         return NoContent();
     }

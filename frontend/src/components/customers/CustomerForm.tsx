@@ -6,15 +6,14 @@ import type { CustomerFormState } from "@/lib/validation/customer";
 
 const initialState: CustomerFormState = {};
 
-const inputClass =
-  "w-full rounded-xl border border-gray-300 px-4 py-3 text-gray-900 outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100";
+const inputClass = "bb-input";
 
 function FieldError({ messages }: { messages?: string[] }) {
   if (!messages) return null;
   return (
     <>
       {messages.map((message) => (
-        <p key={message} className="mt-1 text-sm text-red-600">{message}</p>
+        <p key={message} className="mt-1.5 text-sm font-medium text-red-600">{message}</p>
       ))}
     </>
   );
@@ -35,13 +34,13 @@ export default function CustomerForm({ action, customer, submitLabel }: Props) {
   return (
     <form action={formAction} className="space-y-4">
       {state.error && (
-        <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
+        <p className="bb-alert-error">
           {state.error}
         </p>
       )}
 
       <div>
-        <label htmlFor="name" className="mb-1 block text-sm font-medium text-gray-700">
+        <label htmlFor="name" className="bb-label">
           Customer-er naam
         </label>
         <input id="name" name="name" type="text" required defaultValue={customer?.name ?? ""} className={inputClass} />
@@ -49,7 +48,7 @@ export default function CustomerForm({ action, customer, submitLabel }: Props) {
       </div>
 
       <div>
-        <label htmlFor="phone" className="mb-1 block text-sm font-medium text-gray-700">
+        <label htmlFor="phone" className="bb-label">
           Mobile number
         </label>
         <input id="phone" name="phone" type="tel" required inputMode="numeric" placeholder="01XXXXXXXXX" defaultValue={customer?.phone ?? ""} className={inputClass} />
@@ -57,7 +56,7 @@ export default function CustomerForm({ action, customer, submitLabel }: Props) {
       </div>
 
       <div>
-        <label htmlFor="address" className="mb-1 block text-sm font-medium text-gray-700">
+        <label htmlFor="address" className="bb-label">
           Thikana (optional)
         </label>
         <input id="address" name="address" type="text" defaultValue={customer?.address ?? ""} className={inputClass} />
@@ -65,11 +64,11 @@ export default function CustomerForm({ action, customer, submitLabel }: Props) {
       </div>
 
       <div>
-        <label htmlFor="openingDue" className="mb-1 block text-sm font-medium text-gray-700">
+        <label htmlFor="openingDue" className="bb-label">
           Opening baki (৳)
         </label>
         <input id="openingDue" name="openingDue" type="number" min="0" step="0.01" required defaultValue={customer?.openingDue ?? 0} className={inputClass} />
-        <p className="mt-1 text-xs text-gray-500">
+        <p className="mt-1.5 text-xs text-slate-500">
           Age thekei baki thakle ekhane likhun, na thakle 0.
         </p>
         <FieldError messages={state.fieldErrors?.openingDue} />
@@ -78,7 +77,7 @@ export default function CustomerForm({ action, customer, submitLabel }: Props) {
       <button
         type="submit"
         disabled={isPending}
-        className="w-full rounded-xl bg-green-700 px-4 py-3 font-semibold text-white transition hover:bg-green-800 disabled:opacity-60"
+        className="bb-btn-primary w-full py-3 text-base"
       >
         {isPending ? "Save hocche..." : submitLabel}
       </button>

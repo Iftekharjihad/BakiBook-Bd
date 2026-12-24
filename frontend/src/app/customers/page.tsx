@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import AppFooter from "@/components/AppFooter";
 import AppHeader from "@/components/AppHeader";
 import DeleteCustomerButton from "@/components/customers/DeleteCustomerButton";
+import PageHeader from "@/components/PageHeader";
 import { getCustomersRequest } from "@/lib/api";
 import { getCurrentUser, getToken } from "@/lib/auth";
 import { formatTaka } from "@/lib/format";
@@ -24,24 +26,36 @@ export default async function CustomersPage({
   const customers = await getCustomersRequest(token, search || undefined);
 
   return (
-    <main className="min-h-screen p-4 sm:p-8">
-      <section className="mx-auto w-full max-w-5xl">
-        <AppHeader user={user} />
+    <>
+      <AppHeader user={user} />
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-10 pt-6 sm:px-6 sm:pt-8">
 
-        <div className="mt-6 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-100">
+        <PageHeader
+          title="Customers"
+          subtitle={`Mot ${customers.length} jon customer apnar khata-te ache.`}
+        />
+        <div className="bb-card bb-fade-up mt-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h2 className="text-xl font-bold text-slate-900">Customers</h2>
+              <h2 className="text-lg font-bold text-slate-900">Customer list</h2>
               <p className="mt-1 text-sm text-slate-500">
-                Mot {customers.length} jon customer
+                Naam ba mobile diye khuje khata khulun.
               </p>
             </div>
-            <Link
-              href="/customers/new"
-              className="rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 px-4 py-2 font-semibold text-white shadow-sm transition hover:from-emerald-700 hover:to-teal-700"
-            >
-              + Notun customer
-            </Link>
+            <div className="flex flex-wrap gap-2">
+              <a
+                href="/api/export/customers"
+                className="bb-btn-secondary"
+              >
+                Excel/CSV download
+              </a>
+              <Link
+                href="/customers/new"
+                className="bb-btn-primary"
+              >
+                + Notun customer
+              </Link>
+            </div>
           </div>
 
           <form action="/customers" className="mt-5 flex gap-2">
@@ -50,18 +64,18 @@ export default async function CustomersPage({
               type="search"
               defaultValue={search}
               placeholder="Naam ba mobile number diye khujun"
-              className="w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-900 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
+              className="bb-input"
             />
             <button
               type="submit"
-              className="rounded-xl bg-slate-900 px-5 py-3 font-semibold text-white transition hover:bg-slate-700"
+              className="bb-btn-dark px-5 py-3"
             >
               Khujun
             </button>
             {search && (
               <Link
                 href="/customers"
-                className="rounded-xl border border-slate-300 px-4 py-3 font-medium text-slate-700 transition hover:bg-slate-100"
+                className="bb-btn-secondary px-4 py-3"
               >
                 Clear
               </Link>
@@ -69,7 +83,7 @@ export default async function CustomersPage({
           </form>
 
           {customers.length === 0 ? (
-            <div className="mt-8 rounded-3xl bg-slate-50 p-8 text-center">
+            <div className="bb-empty mt-8">
               <p className="font-medium text-slate-800">
                 {search
                   ? "Ei search-e kono customer pawa jayni."
@@ -78,7 +92,7 @@ export default async function CustomersPage({
               {!search && (
                 <Link
                   href="/customers/new"
-                  className="mt-4 inline-block rounded-xl bg-emerald-700 px-5 py-3 font-semibold text-white transition hover:bg-emerald-800"
+                  className="bb-btn-primary mt-4 px-5 py-3"
                 >
                   Prothom customer add korun
                 </Link>
@@ -89,7 +103,7 @@ export default async function CustomersPage({
               {customers.map((customer) => (
                 <li
                   key={customer.id}
-                  className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-slate-100 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+                  className="bb-row flex flex-wrap items-center justify-between gap-4"
                 >
                   <div className="flex items-center gap-4">
                     <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 text-lg font-bold text-white shadow-sm">
@@ -117,27 +131,30 @@ export default async function CustomersPage({
                   <div className="flex flex-wrap gap-2">
                     <Link
                       href={`/customers/${customer.id}`}
-                      className="rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 px-4 py-2 font-semibold text-white shadow-sm transition hover:from-emerald-700 hover:to-teal-700"
+                      className="bb-btn-primary"
                     >
                       Khata
                     </Link>
                     <Link
                       href={`/customers/${customer.id}/edit`}
-                      className="rounded-xl border border-slate-300 px-4 py-2 font-medium text-slate-700 transition hover:bg-slate-100"
+                      className="bb-btn-secondary"
                     >
                       Edit
                     </Link>
-                    <DeleteCustomerButton
-                      customerId={customer.id}
-                      customerName={customer.name}
-                    />
+                    {user.role !== "Staff" && (
+                      <DeleteCustomerButton
+                        customerId={customer.id}
+                        customerName={customer.name}
+                      />
+                    )}
                   </div>
                 </li>
               ))}
             </ul>
           )}
         </div>
-      </section>
-    </main>
+      </main>
+      <AppFooter />
+    </>
   );
 }

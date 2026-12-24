@@ -6,15 +6,14 @@ import type { AuthFormState } from "@/lib/validation/auth";
 
 const initialState: AuthFormState = {};
 
-const inputClass =
-  "w-full rounded-xl border border-gray-300 px-4 py-3 text-gray-900 outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100";
+const inputClass = "bb-input";
 
 function FieldError({ messages }: { messages?: string[] }) {
   if (!messages) return null;
   return (
     <>
       {messages.map((message) => (
-        <p key={message} className="mt-1 text-sm text-red-600">{message}</p>
+        <p key={message} className="mt-1.5 text-sm font-medium text-red-600">{message}</p>
       ))}
     </>
   );
@@ -29,13 +28,13 @@ export default function RegisterForm() {
   return (
     <form action={formAction} className="space-y-4">
       {state.error && (
-        <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
+        <p className="bb-alert-error">
           {state.error}
         </p>
       )}
 
       <div>
-        <label htmlFor="fullName" className="mb-1 block text-sm font-medium text-gray-700">
+        <label htmlFor="fullName" className="bb-label">
           Apnar naam
         </label>
         <input id="fullName" name="fullName" type="text" required autoComplete="name" className={inputClass} />
@@ -43,7 +42,7 @@ export default function RegisterForm() {
       </div>
 
       <div>
-        <label htmlFor="shopName" className="mb-1 block text-sm font-medium text-gray-700">
+        <label htmlFor="shopName" className="bb-label">
           Dokaner naam
         </label>
         <input id="shopName" name="shopName" type="text" required autoComplete="organization" className={inputClass} />
@@ -51,7 +50,7 @@ export default function RegisterForm() {
       </div>
 
       <div>
-        <label htmlFor="email" className="mb-1 block text-sm font-medium text-gray-700">
+        <label htmlFor="email" className="bb-label">
           Email
         </label>
         <input id="email" name="email" type="email" required autoComplete="email" className={inputClass} />
@@ -59,11 +58,11 @@ export default function RegisterForm() {
       </div>
 
       <div>
-        <label htmlFor="password" className="mb-1 block text-sm font-medium text-gray-700">
+        <label htmlFor="password" className="bb-label">
           Password
         </label>
         <input id="password" name="password" type="password" required autoComplete="new-password" className={inputClass} />
-        <p className="mt-1 text-xs text-gray-500">
+        <p className="mt-1.5 text-xs text-slate-500">
           Kompokkhe 8 character, ekta letter ar ekta number.
         </p>
         <FieldError messages={state.fieldErrors?.password} />
@@ -72,7 +71,7 @@ export default function RegisterForm() {
       <button
         type="submit"
         disabled={isPending}
-        className="w-full rounded-xl bg-green-700 px-4 py-3 font-semibold text-white transition hover:bg-green-800 disabled:opacity-60"
+        className="bb-btn-primary w-full py-3 text-base"
       >
         {isPending ? "Account toiri hocche..." : "Account khulun"}
       </button>

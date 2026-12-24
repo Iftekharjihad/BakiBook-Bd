@@ -1,4 +1,5 @@
 ﻿using BakiBook.Application.Interfaces;
+using BakiBook.Infrastructure.Email;
 using BakiBook.Infrastructure.Persistence.Repositories;
 using BakiBook.Infrastructure.Identity;
 using BakiBook.Infrastructure.Persistence;
@@ -35,12 +36,16 @@ public static class DependencyInjection
             options.Lockout.MaxFailedAccessAttempts = 5;
             options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
         })
-        .AddEntityFrameworkStores<AppDbContext>();
+        .AddEntityFrameworkStores<AppDbContext>()
+        .AddDefaultTokenProviders();
 
         services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
         services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<IStaffService, StaffService>();
+        services.AddScoped<IEmailSender, SmtpEmailSender>();
         services.AddScoped<ICustomerRepository, CustomerRepository>();
         services.AddScoped<ILedgerRepository, LedgerRepository>();
+        services.AddScoped<IProductRepository, ProductRepository>();
 
         var jwtKey = configuration["Jwt:Key"]
             ?? throw new InvalidOperationException("Jwt:Key is missing.");

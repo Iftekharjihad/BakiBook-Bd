@@ -21,7 +21,8 @@ public class JwtTokenGenerator : IJwtTokenGenerator
     }
 
     public (string Token, DateTime ExpiresAtUtc) GenerateToken(
-        string userId, string email, string fullName, string shopName)
+        string userId, string email, string fullName, string shopName,
+        string role, string shopOwnerId)
     {
         var expiresAtUtc = DateTime.UtcNow.AddMinutes(_settings.ExpiryMinutes);
 
@@ -30,7 +31,9 @@ public class JwtTokenGenerator : IJwtTokenGenerator
             new Claim(ClaimTypes.NameIdentifier, userId),
             new Claim(ClaimTypes.Email, email),
             new Claim(ClaimTypes.Name, fullName),
-            new Claim("shopName", shopName)
+            new Claim("shopName", shopName),
+            new Claim(ClaimTypes.Role, role),
+            new Claim("shopOwnerId", shopOwnerId)
         };
 
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_settings.Key));

@@ -18,10 +18,8 @@ public class CustomersController : ControllerBase
         _customerService = customerService;
     }
 
-    private string OwnerId =>
-        User.FindFirstValue(ClaimTypes.NameIdentifier)
-        ?? User.FindFirstValue("sub")
-        ?? throw new UnauthorizedAccessException("Login kora nai.");
+    // Staff holeo dokan-er data-i dekhbe: shopOwnerId claim-e malik-er Id thake.
+    private string OwnerId => User.ShopOwnerId();
 
     [HttpGet]
     public async Task<ActionResult<IReadOnlyList<CustomerDto>>> GetAll(
@@ -56,6 +54,8 @@ public class CustomersController : ControllerBase
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> Delete(Guid id)
     {
+        // Staff customer delete korte parbe na, sudhu malik parbe.
+        if (User.IsStaff()) return Forbid();
         await _customerService.DeleteAsync(OwnerId, id);
         return NoContent();
     }

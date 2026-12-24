@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import AppFooter from "@/components/AppFooter";
 import AppHeader from "@/components/AppHeader";
-import { getDashboardRequest } from "@/lib/api";
+import MonthlyChart from "@/components/dashboard/MonthlyChart";
+import PageHeader from "@/components/PageHeader";
+import { getDashboardRequest, getMonthlyReportRequest } from "@/lib/api";
 import { getCurrentUser, getToken } from "@/lib/auth";
 import { formatTaka } from "@/lib/format";
 import { whatsAppReminderLink } from "@/lib/whatsapp";
@@ -12,7 +15,10 @@ export default async function DashboardPage() {
   const [user, token] = await Promise.all([getCurrentUser(), getToken()]);
   if (!user || !token) redirect("/login");
 
-  const dashboard = await getDashboardRequest(token);
+  const [dashboard, monthlyReport] = await Promise.all([
+    getDashboardRequest(token),
+    getMonthlyReportRequest(token).catch(() => ({ months: [] })),
+  ]);
 
   const cards = [
   { label: "Mot baki (shob customer)", value: formatTaka(dashboard.totalOutstanding),
@@ -30,15 +36,25 @@ export default async function DashboardPage() {
 ];
 
   return (
-    <main className="min-h-screen bg-gray-50 p-4 sm:p-8">
-      <section className="mx-auto w-full max-w-5xl">
-        <AppHeader user={user} />
+    <>
+      <AppHeader user={user} />
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-10 pt-6 sm:px-6 sm:pt-8">
 
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <PageHeader
+          title={`Assalamu alaikum, ${user.fullName.split(" ")[0]}!`}
+          subtitle={`${user.shopName} — ajker hisab ek nojore.`}
+          actions={
+            <Link href="/customers/new" className="bb-btn-primary">
+              + Notun customer
+            </Link>
+          }
+        />
+
+        <div className="bb-fade-up mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {cards.map((card) => (
             <div
   key={card.label}
-  className={`rounded-3xl border-t-4 bg-white p-6 shadow-sm ring-1 ring-slate-100 transition hover:-translate-y-0.5 hover:shadow-md ${card.accent.split(" ")[0]}`}
+  className={`rounded-3xl border-t-4 bg-white/95 p-6 shadow-[0_8px_24px_-12px_rgb(6_78_59/0.25)] ring-1 ring-emerald-100/80 transition hover:-translate-y-1 hover:shadow-[0_16px_32px_-12px_rgb(6_78_59/0.35)] ${card.accent.split(" ")[0]}`}
 >
   <p className="text-sm font-medium text-slate-500">{card.label}</p>
   <p className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900">
@@ -51,26 +67,28 @@ export default async function DashboardPage() {
           ))}
         </div>
 
-        <div className="mt-6 rounded-2xl bg-white p-6 shadow-sm">
+        <MonthlyChart report={monthlyReport} />
+
+        <div className="bb-card bb-fade-up mt-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h2 className="text-lg font-semibold text-gray-900">
+              <h2 className="text-lg font-bold text-slate-900">
                 Overdue customer (30+ din payment nai)
               </h2>
-              <p className="mt-1 text-sm text-gray-600">
+              <p className="mt-1 text-sm text-slate-500">
                 Baki ache, kintu onekdin dhore ferot ashe ni — eder mone koriye din.
               </p>
             </div>
             <Link
               href="/customers"
-              className="rounded-xl bg-green-700 px-5 py-3 font-semibold text-white transition hover:bg-green-800"
+              className="bb-btn-primary px-5 py-3"
             >
               Customer manage korun
             </Link>
           </div>
 
           {dashboard.overdueCustomers.length === 0 ? (
-            <p className="mt-6 rounded-2xl bg-green-50 p-6 text-center font-medium text-green-800">
+            <p className="bb-empty mt-6 font-semibold text-emerald-800">
               Alhamdulillah, ekhon keu overdue na. 🎉
             </p>
           ) : (
@@ -78,11 +96,11 @@ export default async function DashboardPage() {
               {dashboard.overdueCustomers.map((customer) => (
                 <li
                   key={customer.customerId}
-                  className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-red-100 bg-red-50/50 p-4"
+                  className="bb-row flex flex-wrap items-center justify-between gap-4 !border-red-100 bg-gradient-to-r from-red-50/80 to-white"
                 >
                   <div>
-                    <p className="font-semibold text-gray-900">{customer.name}</p>
-                    <p className="mt-1 text-sm text-gray-600">
+                    <p className="font-bold text-slate-900">{customer.name}</p>
+                    <p className="mt-1 text-sm text-slate-500">
                       {customer.phone} · {customer.daysSinceLastPayment} din dhore payment nai
                     </p>
                     <p className="mt-1 text-sm font-semibold text-red-700">
@@ -99,13 +117,13 @@ export default async function DashboardPage() {
                       })}
                       target="_blank"
                       rel="noreferrer"
-                      className="rounded-xl bg-green-600 px-4 py-2 font-semibold text-white transition hover:bg-green-700"
+                      className="bb-btn-whatsapp"
                     >
                       WhatsApp reminder
                     </a>
                     <Link
                       href={`/customers/${customer.customerId}`}
-                      className="rounded-xl border border-gray-300 bg-white px-4 py-2 font-medium text-gray-700 transition hover:bg-gray-100"
+                      className="bb-btn-secondary"
                     >
                       Khata
                     </Link>
@@ -115,7 +133,8 @@ export default async function DashboardPage() {
             </ul>
           )}
         </div>
-      </section>
-    </main>
+      </main>
+      <AppFooter />
+    </>
   );
 }

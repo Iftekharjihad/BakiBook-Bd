@@ -20,7 +20,7 @@ export default function DeleteEntryButton({
     >
       <button
         type="submit"
-        className="rounded-lg border border-red-200 px-3 py-1 text-sm font-medium text-red-700 transition hover:bg-red-50"
+        className="bb-btn-danger bb-btn-danger-sm"
       >
         Delete
       </button>

@@ -1,10 +1,16 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import AppFooter from "@/components/AppFooter";
 import AppHeader from "@/components/AppHeader";
 import DeleteEntryButton from "@/components/customers/DeleteEntryButton";
 import LedgerEntryForm from "@/components/customers/LedgerEntryForm";
 import { createLedgerEntryAction } from "@/lib/actions/ledger";
-import { ApiError, getCustomerLedgerRequest, getCustomerRequest } from "@/lib/api";
+import {
+  ApiError,
+  getCustomerLedgerRequest,
+  getCustomerRequest,
+  getProductsRequest,
+} from "@/lib/api";
 import { getCurrentUser, getToken } from "@/lib/auth";
 import { formatTaka } from "@/lib/format";
 import { whatsAppReminderLink } from "@/lib/whatsapp";
@@ -48,15 +54,18 @@ export default async function CustomerDetailPage({
     throw error;
   }
 
-  return (
-    <main className="min-h-screen p-4 sm:p-8">
-      <section className="mx-auto w-full max-w-5xl">
-        <AppHeader user={user} />
+  // Product picker optional — product load na holeo khata cholbe.
+  const products = await getProductsRequest(token).catch(() => []);
 
-        <div className="mt-6 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-100">
+  return (
+    <>
+      <AppHeader user={user} />
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-10 pt-6 sm:px-6 sm:pt-8">
+
+        <div className="bb-card bb-fade-up">
           <Link
             href="/customers"
-            className="text-sm font-medium text-emerald-700 hover:underline"
+            className="inline-flex items-center gap-1 text-sm font-bold text-emerald-700 transition hover:text-emerald-900 hover:underline"
           >
             ← Shob customer
           </Link>
@@ -84,20 +93,26 @@ export default async function CustomerDetailPage({
                   })}
                   target="_blank"
                   rel="noreferrer"
-                  className="rounded-xl bg-green-600 px-4 py-2 font-semibold text-white shadow-sm transition hover:bg-green-700"
+                  className="bb-btn-whatsapp"
                 >
                   WhatsApp reminder
                 </a>
               )}
+              <a
+                href={`/api/export/customers/${customer.id}/ledger`}
+                className="bb-btn-secondary"
+              >
+                Ledger CSV
+              </a>
               <Link
                 href={`/customers/${customer.id}/statement`}
-                className="rounded-xl border border-slate-300 px-4 py-2 font-medium text-slate-700 transition hover:bg-slate-100"
+                className="bb-btn-secondary"
               >
                 Statement
               </Link>
               <Link
                 href={`/customers/${customer.id}/edit`}
-                className="rounded-xl border border-slate-300 px-4 py-2 font-medium text-slate-700 transition hover:bg-slate-100"
+                className="bb-btn-secondary"
               >
                 Edit
               </Link>
@@ -105,7 +120,7 @@ export default async function CustomerDetailPage({
           </div>
 
           <div className="mt-6 grid gap-4 sm:grid-cols-3">
-            <div className="rounded-3xl bg-gradient-to-br from-red-600 to-rose-500 p-5 text-white shadow-lg shadow-red-600/20">
+            <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-red-600 via-rose-600 to-rose-500 p-5 text-white shadow-lg shadow-red-600/25">
               <p className="text-sm font-medium text-red-100">Current baki</p>
               <p className="mt-1 text-3xl font-extrabold tracking-tight">
                 {formatTaka(ledger.currentBalance)}
@@ -130,19 +145,20 @@ export default async function CustomerDetailPage({
           </div>
         </div>
 
-        <div className="mt-6 grid gap-6 lg:grid-cols-[380px_1fr]">
-          <div className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-100">
-            <h3 className="mb-4 text-lg font-semibold text-slate-900">Notun entry</h3>
+        <div className="bb-fade-up mt-6 grid items-start gap-6 lg:grid-cols-[380px_1fr]">
+          <div className="bb-card lg:sticky lg:top-24">
+            <h3 className="mb-4 text-lg font-bold text-slate-900">Notun entry</h3>
             <LedgerEntryForm
               action={createLedgerEntryAction.bind(null, customer.id)}
               today={todayInBangladesh()}
+              products={products}
             />
           </div>
 
-          <div className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-100">
-            <h3 className="text-lg font-semibold text-slate-900">Len-den history</h3>
+          <div className="bb-card">
+            <h3 className="text-lg font-bold text-slate-900">Len-den history</h3>
             {ledger.entries.length === 0 ? (
-              <p className="mt-6 rounded-3xl bg-slate-50 p-6 text-center text-slate-600">
+              <p className="bb-empty mt-6 text-slate-600">
                 Ekhono kono entry nai. Prothom baki ba payment entry din.
               </p>
             ) : (
@@ -150,7 +166,7 @@ export default async function CustomerDetailPage({
                 {ledger.entries.map((entry) => (
                   <li
                     key={entry.id}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-slate-100 p-4 transition hover:shadow-sm"
+                    className="bb-row flex flex-wrap items-center justify-between gap-3"
                   >
                     <div className="flex items-center gap-3">
                       <span
@@ -177,14 +193,17 @@ export default async function CustomerDetailPage({
                         </p>
                       </div>
                     </div>
-                    <DeleteEntryButton customerId={customer.id} entryId={entry.id} />
+                    {user.role !== "Staff" && (
+                      <DeleteEntryButton customerId={customer.id} entryId={entry.id} />
+                    )}
                   </li>
                 ))}
               </ul>
             )}
           </div>
         </div>
-      </section>
-    </main>
+      </main>
+      <AppFooter />
+    </>
   );
 }

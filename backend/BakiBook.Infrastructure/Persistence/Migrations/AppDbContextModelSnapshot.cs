@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261223143845_AddLedgerEntries";
+    public override string LastMigrationId => "20261224070612_AddStaffAndProducts";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -117,6 +117,46 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("LedgerEntries");
             });
 
+        modelBuilder.Entity("BakiBook.Domain.Entities.Product", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<DateTime>("CreatedAtUtc")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<bool>("IsDeleted")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<string>("OwnerId")
+                    .IsRequired()
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
+                b.Property<decimal>("Price")
+                    .HasColumnType("decimal(18,2)");
+
+                b.Property<string>("Unit")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<DateTime>("UpdatedAtUtc")
+                    .HasColumnType("timestamp with time zone");
+
+                b.HasKey("Id");
+
+                b.HasIndex("OwnerId", "Name");
+
+                b.ToTable("Products");
+            });
+
         modelBuilder.Entity("BakiBook.Infrastructure.Identity.ApplicationUser", b =>
             {
                 b.Property<string>("Id")
@@ -167,6 +207,13 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("PhoneNumberConfirmed")
                     .HasColumnType("boolean");
 
+                b.Property<string>("Role")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasDefaultValue("Owner");
+
                 b.Property<string>("SecurityStamp")
                     .HasColumnType("text");
 
@@ -174,6 +221,10 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasMaxLength(100)
                     .HasColumnType("character varying(100)");
+
+                b.Property<string>("ShopOwnerId")
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
 
                 b.Property<bool>("TwoFactorEnabled")
                     .HasColumnType("boolean");
@@ -340,6 +391,15 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("BakiBook.Domain.Entities.Customer", null)
                     .WithMany()
                     .HasForeignKey("CustomerId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("BakiBook.Domain.Entities.Product", b =>
+            {
+                b.HasOne("BakiBook.Infrastructure.Identity.ApplicationUser", null)
+                    .WithMany()
+                    .HasForeignKey("OwnerId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
             });

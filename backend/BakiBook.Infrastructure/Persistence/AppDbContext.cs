@@ -11,6 +11,7 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
 
     public DbSet<Customer> Customers => Set<Customer>();
     public DbSet<LedgerEntry> LedgerEntries => Set<LedgerEntry>();
+    public DbSet<Product> Products => Set<Product>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -20,6 +21,8 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
         {
             entity.Property(u => u.FullName).HasMaxLength(100).IsRequired();
             entity.Property(u => u.ShopName).HasMaxLength(100).IsRequired();
+            entity.Property(u => u.Role).HasMaxLength(20).IsRequired().HasDefaultValue("Owner");
+            entity.Property(u => u.ShopOwnerId).HasMaxLength(450);
         });
 
         builder.Entity<Customer>(entity =>
@@ -41,6 +44,23 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
             entity.HasOne<ApplicationUser>()
                 .WithMany()
                 .HasForeignKey(c => c.OwnerId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<Product>(entity =>
+        {
+            entity.ToTable("Products");
+            entity.HasKey(p => p.Id);
+            entity.Property(p => p.OwnerId).HasMaxLength(450).IsRequired();
+            entity.Property(p => p.Name).HasMaxLength(100).IsRequired();
+            entity.Property(p => p.Unit).HasMaxLength(20).IsRequired();
+            entity.Property(p => p.Price).HasColumnType("decimal(18,2)");
+
+            entity.HasIndex(p => new { p.OwnerId, p.Name });
+
+            entity.HasOne<ApplicationUser>()
+                .WithMany()
+                .HasForeignKey(p => p.OwnerId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
 

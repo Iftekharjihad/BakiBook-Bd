@@ -53,19 +53,19 @@ export default async function CustomerStatementPage({
     .slice(0, 10);
 
   return (
-    <main className="min-h-screen bg-gray-50 p-4 sm:p-8 print:bg-white print:p-0">
+    <main className="min-h-screen p-4 sm:p-8 print:bg-white print:p-0">
       <section className="mx-auto w-full max-w-3xl">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 print:hidden">
           <Link
             href={`/customers/${customer.id}`}
-            className="text-sm font-medium text-green-700 hover:underline"
+            className="bb-btn-secondary"
           >
             ← Khata-te firun
           </Link>
           <PrintButton />
         </div>
 
-        <div className="rounded-2xl bg-white p-8 shadow-sm print:rounded-none print:p-0 print:shadow-none">
+        <div className="rounded-3xl bg-white p-8 shadow-[0_16px_40px_-20px_rgb(6_78_59/0.4)] ring-1 ring-emerald-100 print:rounded-none print:p-0 print:shadow-none print:ring-0">
           <div className="border-b border-gray-200 pb-6 text-center">
             <h1 className="text-2xl font-bold text-gray-900">{user.shopName}</h1>
             <p className="mt-1 text-sm text-gray-600">Baki statement</p>

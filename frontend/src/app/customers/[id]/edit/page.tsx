@@ -1,5 +1,7 @@
 import { notFound, redirect } from "next/navigation";
+import AppFooter from "@/components/AppFooter";
 import AppHeader from "@/components/AppHeader";
+import PageHeader from "@/components/PageHeader";
 import CustomerForm from "@/components/customers/CustomerForm";
 import { updateCustomerAction } from "@/lib/actions/customers";
 import { ApiError, getCustomerRequest } from "@/lib/api";
@@ -28,18 +30,21 @@ export default async function EditCustomerPage({
   }
 
   return (
-    <main className="min-h-screen bg-gray-50 p-4 sm:p-8">
-      <section className="mx-auto w-full max-w-5xl">
-        <AppHeader user={user} />
-        <div className="mx-auto mt-6 w-full max-w-md rounded-2xl bg-white p-8 shadow-sm">
-          <h2 className="mb-6 text-2xl font-bold text-gray-900">Customer edit</h2>
+    <>
+      <AppHeader user={user} />
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-10 pt-6 sm:px-6 sm:pt-8">
+        <div className="bb-card bb-fade-up mx-auto mt-6 w-full max-w-lg !p-7 sm:!p-8">
+          <PageHeader title="Customer edit" subtitle="Customer-er tottho update korun." />
+          <div className="mt-6">
           <CustomerForm
             action={updateCustomerAction.bind(null, customer.id)}
             customer={customer}
             submitLabel="Save korun"
           />
+          </div>
         </div>
-      </section>
-    </main>
+      </main>
+      <AppFooter />
+    </>
   );
 }

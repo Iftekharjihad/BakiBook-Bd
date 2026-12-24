@@ -31,19 +31,38 @@ public class AuthController : ControllerBase
         return Ok(response);
     }
 
+    [HttpPost("forgot-password")]
+    public async Task<IActionResult> ForgotPassword(ForgotPasswordRequest request)
+    {
+        await _authService.ForgotPasswordAsync(request);
+        return Ok(new { message = "Jodi account thake, reset link email-e pathano hoyeche." });
+    }
+
+    [HttpPost("reset-password")]
+    public async Task<IActionResult> ResetPassword(ResetPasswordRequest request)
+    {
+        await _authService.ResetPasswordAsync(request);
+        return Ok(new { message = "Password reset hoyeche. Ekhon login korun." });
+    }
+
     [Authorize]
     [HttpGet("me")]
     public ActionResult<CurrentUserResponse> Me()
     {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier)
+            ?? User.FindFirstValue("sub") ?? string.Empty;
+
         var response = new CurrentUserResponse
         {
-            UserId = User.FindFirstValue(ClaimTypes.NameIdentifier)
-                ?? User.FindFirstValue("sub") ?? string.Empty,
+            UserId = userId,
             Email = User.FindFirstValue(ClaimTypes.Email)
                 ?? User.FindFirstValue("email") ?? string.Empty,
             FullName = User.FindFirstValue(ClaimTypes.Name)
                 ?? User.FindFirstValue("name") ?? string.Empty,
-            ShopName = User.FindFirstValue("shopName") ?? string.Empty
+            ShopName = User.FindFirstValue("shopName") ?? string.Empty,
+            Role = User.FindFirstValue(ClaimTypes.Role)
+                ?? User.FindFirstValue("role") ?? "Owner",
+            ShopOwnerId = User.FindFirstValue("shopOwnerId") ?? userId
         };
 
         return Ok(response);
